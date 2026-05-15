@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- users (PUBLIC profile) ----------
+    // Readable by any signed-in user — needed for friend search and to
+    // fetch a friend's publicKey when starting an encrypted chat. Only
+    // the public fields live here.
+    match /users/{uid} {
+      // Any signed-in user can read public profile fields.
+      allow read: if isSignedIn();
+
+      // Owner can create their own doc with the allowed shape.
+      allow create: if isSelf(uid)
+                    && request.resource.data.uid == uid
+                    && request.resource.data.keys().hasOnly(
+                         ['uid', 'displayName', 'photoURL', 'publicKey', 'lastActive']
+                       );
+
+      // Owner can update only the allowed public fields.
+      allow update: if isSelf(uid)
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['displayName', 'photoURL', 'publicKey', 'lastActive']);
+
+      allow delete: if false;
+    }
+
+    // ---------- userSettings (PRIVATE settings) ----------
+    // Holds anything the owner doesn't want other users to see:
+    //   email, recoveryBundle, chatPrefs.
+    match /userSettings/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // ---------- chats ----------
+    match /chats/{chatId} {
+      function memberOfExisting() {
+        return isSignedIn()
+            && resource != null
+            && request.auth.uid in resource.data.members;
+      }
+      function memberOfIncoming() {
+        return isSignedIn()
+            && request.resource.data.members is list
+            && request.auth.uid in request.resource.data.members;
+      }
+      function isCreator() {
+        return resource != null
+            && (resource.data.get('createdBy', null) == null
+                || resource.data.createdBy == request.auth.uid);
+      }
+      function isLeaving() {
+        return resource != null
+            && request.auth.uid in resource.data.members
+            && !(request.auth.uid in request.resource.data.members)
+            && resource.data.members.size() - request.resource.data.members.size() == 1
+            && request.resource.data.type == resource.data.type
+            && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
+      }
+      function dmRequiresFriendship() {
+        return request.resource.data.type != "dm"
+            || exists(/databases/$(database)/documents/friendships/$(chatId));
+      }
+
+      allow read:   if memberOfExisting();
+      allow create: if memberOfIncoming() && dmRequiresFriendship();
+      allow update: if memberOfExisting()
+                    && (memberOfIncoming() || isCreator() || isLeaving());
+
+      // Delete:
+      //   - DMs: either participant can delete the whole chat.
+      //   - Groups: only the creator.
+      allow delete: if memberOfExisting()
+                    && (
+                      resource.data.type == "dm"
+                      || (resource.data.type == "group" && isCreator())
+                    );
+    }
+
+    // ---------- friend requests ----------
+    match /friendRequests/{reqId} {
+      allow read: if isSignedIn()
+                  && (request.auth.uid == resource.data.from
+                      || request.auth.uid == resource.data.to);
+      allow create: if isSignedIn()
+                    && request.auth.uid == request.resource.data.from
+                    && request.resource.data.from != request.resource.data.to
+                    && request.resource.data.status == "pending";
+      allow update: if isSignedIn()
+                    && request.auth.uid == resource.data.to
+                    && request.resource.data.status in ["accepted", "declined"]
+                    && request.resource.data.from == resource.data.from
+                    && request.resource.data.to == resource.data.to;
+      allow delete: if isSignedIn()
+                    && (request.auth.uid == resource.data.from
+                        || request.auth.uid == resource.data.to);
+    }
+
+    // ---------- friendships ----------
+    match /friendships/{friendshipId} {
+      allow read: if isSignedIn()
+                  && request.auth.uid in resource.data.members;
+      allow create: if isSignedIn()
+                    && request.resource.data.members is list
+                    && request.resource.data.members.size() == 2
+                    && request.auth.uid in request.resource.data.members
+                    && (
+                      friendshipId == request.resource.data.members[0] + "_" + request.resource.data.members[1]
+                      || friendshipId == request.resource.data.members[1] + "_" + request.resource.data.members[0]
+                    );
+      allow update: if false;
+      allow delete: if isSignedIn()
+                    && request.auth.uid in resource.data.members;
+    }
+
+    // ---------- blocks ----------
+    match /blocks/{blockId} {
+      allow read: if isSignedIn()
+                  && (request.auth.uid == resource.data.blocker
+                      || request.auth.uid == resource.data.blocked);
+      allow create: if isSignedIn()
+                    && request.auth.uid == request.resource.data.blocker
+                    && request.resource.data.blocker != request.resource.data.blocked;
+      allow update: if false;
+      allow delete: if isSignedIn()
+                    && request.auth.uid == resource.data.blocker;
+    }
+
+    // Legacy collection, retained but locked to owner.
+    match /userChats/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // Default deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

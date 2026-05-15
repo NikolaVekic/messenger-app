@@ -1,0 +1,240 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Respect the user's OS-level "Reduce motion" setting. Kills every
+   animation, transition, and the auth/mobile slide entirely. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root {
+  color-scheme: light;
+  /* Tailwind reads these via rgb(var(--…) / <alpha>) */
+  --c-surface: 255 255 255;
+  --c-surface-muted: 245 245 247;
+  --c-surface-subtle: 250 250 250;
+  --c-line: 229 229 234;
+  --c-ink: 29 29 31;
+  --c-ink-muted: 110 110 115;
+  --c-ink-faint: 161 161 166;
+  --c-brand: 10 132 255;
+  --c-brand-hover: 0 112 224;
+}
+
+.dark {
+  color-scheme: dark;
+  --c-surface: 28 28 30;
+  --c-surface-muted: 44 44 46;
+  --c-surface-subtle: 18 18 20;
+  --c-line: 58 58 60;
+  --c-ink: 245 245 247;
+  --c-ink-muted: 174 174 178;
+  --c-ink-faint: 110 110 115;
+  --c-brand: 10 132 255;
+  --c-brand-hover: 51 153 255;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Scale up the whole UI on bigger screens. All Tailwind sizes and
+   paddings are rem-based, so bumping the root font-size proportionally
+   scales text, spacing, gaps, and rem widths. */
+@media (min-width: 1280px) {
+  html { font-size: 17px; }
+}
+@media (min-width: 1600px) {
+  html { font-size: 18px; }
+}
+@media (min-width: 1920px) {
+  html { font-size: 19px; }
+}
+
+body {
+  @apply bg-surface-muted text-ink antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Override Chrome's yellow/gray autofill background.
+   Tints with the current theme's surface colors instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+  -webkit-text-fill-color: rgb(var(--c-ink)) !important;
+  caret-color: rgb(var(--c-ink));
+  /* The large inset shadow is the standard trick to mask the
+     browser-injected yellow / gray fill colour. */
+  -webkit-box-shadow:
+    0 0 0 1000px rgb(var(--c-surface-muted)) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Subtle macOS-style scrollbars */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.32);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.55);
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Animated auth panel ---------- */
+.auth-container {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 768px;
+  min-height: 480px;
+}
+
+.auth-form {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: all 0.6s ease-in-out;
+}
+
+.auth-sign-in {
+  left: 0;
+  width: 50%;
+  z-index: 2;
+}
+
+.auth-sign-up {
+  left: 0;
+  width: 50%;
+  opacity: 0;
+  z-index: 1;
+}
+
+.auth-container.active .auth-sign-in {
+  transform: translateX(100%);
+}
+
+.auth-container.active .auth-sign-up {
+  transform: translateX(100%);
+  opacity: 1;
+  z-index: 5;
+  animation: auth-move 0.6s;
+}
+
+@keyframes auth-move {
+  0%,
+  49.99% {
+    opacity: 0;
+    z-index: 1;
+  }
+  50%,
+  100% {
+    opacity: 1;
+    z-index: 5;
+  }
+}
+
+.auth-toggle-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 150px 0 0 100px;
+  transition: all 0.6s ease-in-out;
+  z-index: 1000;
+}
+
+.auth-container.active .auth-toggle-container {
+  transform: translateX(-100%);
+  border-radius: 0 150px 100px 0;
+}
+
+.auth-toggle {
+  position: relative;
+  left: -100%;
+  width: 200%;
+  height: 100%;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+  background: linear-gradient(135deg, #1d4ed8, #0a84ff);
+  color: #fff;
+}
+
+.auth-container.active .auth-toggle {
+  transform: translateX(50%);
+}
+
+.auth-toggle-panel {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+}
+
+.auth-toggle-left {
+  transform: translateX(-200%);
+}
+
+.auth-container.active .auth-toggle-left {
+  transform: translateX(0);
+}
+
+.auth-toggle-right {
+  right: 0;
+  transform: translateX(0);
+}
+
+.auth-container.active .auth-toggle-right {
+  transform: translateX(200%);
+}
+
+/* Small screen: stack instead of slide */
+@media (max-width: 640px) {
+  .auth-container {
+    min-height: 0;
+    max-width: 360px;
+  }
+  .auth-form,
+  .auth-sign-in,
+  .auth-sign-up {
+    position: static;
+    width: 100%;
+    height: auto;
+    opacity: 1;
+    transform: none !important;
+    animation: none !important;
+  }
+  .auth-toggle-container {
+    display: none;
+  }
+}
