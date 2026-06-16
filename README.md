@@ -4,9 +4,9 @@
 
 A modern, end-to-end encrypted messenger built as a polished React experience. This is not just a chat UI mockup: it has real authentication, encrypted conversations, friend discovery, direct messages, group chats, presence, typing states, reactions, media, and a seeded demo world that makes the app feel alive the moment you open it.
 
-## What We Built
+## What Was Built
 
-Messenger App is a privacy-first chat application with the kind of details people expect from a real product:
+This Messenger App is a privacy-first chat application with the kind of details people expect from a real product:
 
 - Personal accounts with Firebase Authentication
 - Searchable friend profiles and accepted friendships
@@ -19,26 +19,6 @@ Messenger App is a privacy-first chat application with the kind of details peopl
 - Image and GIF support
 - Theme-aware, responsive UI for desktop and mobile
 - Seeded demo accounts with realistic chat history
-
-The goal was to make a messenger that feels immediate and human, not like an empty technical exercise. Open it, sign in, and there is already a small social world waiting: people making plans, swapping notes, sending photos, and chatting in groups.
-
-## The Strengths
-
-### Privacy Is Built Into The Conversation Model
-
-Each user gets an RSA keypair. Each chat gets its own AES-GCM key. The chat key is wrapped separately for every member, so the database stores encrypted payloads instead of readable message text. The app decrypts in the browser after the user restores or generates their local private key.
-
-That gives the project a real security architecture, while still keeping the user experience approachable through recovery codes.
-
-### It Feels Like A Real Messenger
-
-The product details matter here. Chats have unread states, sidebar previews, profile photos, group names, typing signals, replies, reactions, and friendly empty states. The UI is designed for daily use: compact, quick to scan, and responsive without feeling stripped down.
-
-### Demo Data That Actually Shows The App
-
-The seed script creates a full encrypted demo environment with multiple users, friendships, direct chats, and group chats. It also includes a newer demo account, Mira Lane, with six direct conversations and one group chat. One of Mira's conversations talks about her dachshund, Biscuit, and includes a real dog photo as a seeded chat image.
-
-This makes the project easy to present: you do not have to explain what the app would look like once people use it. You can show it already in motion.
 
 ## Tech Stack
 
@@ -131,9 +111,3 @@ public/
   profile/         Demo profile images
   chat/            Seeded chat media
 ```
-
-## Why It Matters
-
-This project shows more than "React plus Firebase." It shows how product polish, real-time data, and client-side encryption can work together in a small but complete messenger. The result is approachable enough to demo quickly, but deep enough to talk about architecture, trust, recovery, data modeling, and user experience.
-
-It is a messenger that does the quiet things right: it protects the conversation, gives the interface a pulse, and gives the demo enough personality that people can immediately understand what was built.
