@@ -195,10 +195,12 @@ const USERS = {
   finn:    { email: "finn@example.com",    displayName: "Finn Wright",   photoURL: "/profile/6.png" },
   gwen:    { email: "gwen@example.com",    displayName: "Gwen Hayes",    photoURL: "/profile/7.png" },
   henry:   { email: "henry@example.com",   displayName: "Henry Moore",   photoURL: "/profile/8.png" },
+  mira:    { email: "mira@example.com",    displayName: "Mira Lane",     photoURL: "/profile/9.png" },
 };
 
 const FRIENDSHIPS = [
   ["alice", "bob"], ["alice", "charlie"], ["alice", "diana"], ["alice", "emma"],
+  ["mira", "alice"], ["mira", "bob"], ["mira", "charlie"], ["mira", "diana"], ["mira", "emma"], ["mira", "finn"],
   ["bob", "diana"], ["bob", "finn"], ["bob", "gwen"],
   ["charlie", "emma"], ["charlie", "henry"],
   ["diana", "gwen"], ["diana", "henry"],
@@ -209,6 +211,62 @@ const FRIENDSHIPS = [
 
 // DM pairs + scripted exchange (alternating senders, first sender first)
 const DMS = [
+  {
+    pair: ["mira", "alice"],
+    msgs: [
+      ["mira", "Hey Alice, I set up the notes for tomorrow's standup."],
+      ["alice", "Amazing, thank you. Anything I should read first?"],
+      ["mira", "Just the top section. I marked the open questions."],
+      ["alice", "Got it. I'll add comments before lunch."],
+    ],
+  },
+  {
+    pair: ["mira", "bob"],
+    msgs: [
+      ["bob", "Lunch near the office today?"],
+      ["mira", "Yes. I can do 12:30."],
+      ["bob", "Perfect, noodle place?"],
+      ["mira", "Sold. I have been craving it all week."],
+    ],
+  },
+  {
+    pair: ["mira", "charlie"],
+    msgs: [
+      ["charlie", "Can you look over the copy for the invite?"],
+      ["mira", "Send it here and I'll punch it up."],
+      ["charlie", "Dropping it in the doc now."],
+      ["mira", "Nice, the opener already feels warmer."],
+    ],
+  },
+  {
+    pair: ["mira", "diana"],
+    msgs: [
+      ["diana", "Are you still joining yoga tonight?"],
+      ["mira", "Yes, but I might be five minutes late."],
+      ["diana", "No stress. I'll save you a spot."],
+      ["mira", "You're the best."],
+    ],
+  },
+  {
+    pair: ["mira", "emma"],
+    msgs: [
+      ["emma", "How is Biscuit settling in?"],
+      ["mira", "Honestly, like he owns the place already."],
+      ["mira", { text: "Look at this face after a full ten minutes of refusing to walk.", imageUrl: "/chat/dachshund-4.jpg" }],
+      ["emma", "That tiny serious stare is unbelievable."],
+      ["mira", "He waits until strangers smile, then trots like it was his idea."],
+      ["emma", "Please bring him to the park meetup. I need to meet this little legend."],
+    ],
+  },
+  {
+    pair: ["mira", "finn"],
+    msgs: [
+      ["finn", "Do you have the playlist from Saturday?"],
+      ["mira", "Yep, sending it after work."],
+      ["finn", "The last track has been stuck in my head."],
+      ["mira", "Same. That's how you know it worked."],
+    ],
+  },
   {
     pair: ["alice", "bob"],
     msgs: [
@@ -297,6 +355,18 @@ const DMS = [
 
 // Group chats + scripted exchange.
 const GROUPS = [
+  {
+    name: "Mira's Weekend Plans",
+    creator: "mira",
+    members: ["mira", "alice", "diana", "finn"],
+    msgs: [
+      ["mira", "Weekend check: brunch first, then the market?"],
+      ["alice", "Works for me. I can book the table."],
+      ["diana", "I'll meet you at brunch. Market after sounds perfect."],
+      ["finn", "I am in if someone reminds me where we parked last time."],
+      ["mira", "Deal. I'll pin the location once Alice books it."],
+    ],
+  },
   {
     name: "Project Group",
     creator: "alice",
@@ -423,6 +493,7 @@ async function setupUser(key) {
     {
       uid: profile.uid,
       displayName: profile.displayName,
+      displayNameLower: profile.displayName.toLowerCase(),
       photoURL: profile.photoURL,
       publicKey: keys.pubB64,
     },
@@ -464,20 +535,27 @@ async function buildChatKey(memberKeys) {
   return { chatKey, wrappedKeys };
 }
 
-async function appendMessage(chatId, senderKey, text, chatKey) {
+async function appendMessage(chatId, senderKey, content, chatKey) {
   await asUser(senderKey);
-  const payload = await encryptText(text, chatKey);
+  const body =
+    typeof content === "string"
+      ? { text: content }
+      : { text: content?.text ?? "", imageUrl: content?.imageUrl };
+  const payload = body.text ? await encryptText(body.text, chatKey) : null;
   const msg = {
     id: uuid(),
     senderId: profiles[senderKey].uid,
     senderName: profiles[senderKey].displayName,
     date: Timestamp.now(),
-    ciphertext: payload.ciphertext,
-    iv: payload.iv,
+    ...(payload ? { ciphertext: payload.ciphertext, iv: payload.iv } : {}),
+    ...(body.imageUrl ? { imageUrl: body.imageUrl } : {}),
   };
+  const lastMessage = payload
+    ? { ciphertext: payload.ciphertext, iv: payload.iv }
+    : { text: "Photo" };
   await updateDoc(doc(db, "chats", chatId), {
     messages: arrayUnion(msg),
-    lastMessage: { ciphertext: payload.ciphertext, iv: payload.iv },
+    lastMessage,
     updatedAt: serverTimestamp(),
   });
   // Small gap so timestamps separate visibly.

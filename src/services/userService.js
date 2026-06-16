@@ -14,6 +14,7 @@ import {
   ensureLocalKeyPair,
   importPrivateKey,
   loadPrivateKey,
+  privateKeyMatchesPublicKey,
 } from "../lib/crypto";
 import {
   buildRecoveryBundle,
@@ -26,12 +27,24 @@ const LS_PRIV = (uid) => `mko:pk:${uid}`;
 //   FIELDS: uid, displayName, photoURL, publicKey, lastActive
 //   Readable by any signed-in user (needed for friend search + key fetch).
 
-export async function searchUsersByName(name) {
-  const trimmed = name.trim();
+/**
+ * Live prefix search on display name. Case-insensitive — relies on a
+ * `displayNameLower` field maintained on every user doc.
+ *
+ * Firestore prefix trick: `>= prefix` AND `< prefix + ` matches
+ * every string starting with `prefix`. `` is a very high Unicode
+ * code point so it acts as a "go to the end of any string" sentinel.
+ */
+export async function searchUsersByName(name, { limit: cap = 12 } = {}) {
+  const trimmed = name.trim().toLowerCase();
   if (!trimmed) return [];
-  const q = query(collection(db, "users"), where("displayName", "==", trimmed));
+  const q = query(
+    collection(db, "users"),
+    where("displayNameLower", ">=", trimmed),
+    where("displayNameLower", "<", trimmed + ""),
+  );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => d.data());
+  return snap.docs.slice(0, cap).map((d) => d.data());
 }
 
 export async function getUserById(uid) {
@@ -45,9 +58,11 @@ export async function ensureUserDoc(user, extras = {}) {
   const publicRef = doc(db, "users", user.uid);
   const publicSnap = await getDoc(publicRef);
   if (!publicSnap.exists()) {
+    const displayName = user.displayName ?? "";
     await setDoc(publicRef, {
       uid: user.uid,
-      displayName: user.displayName ?? "",
+      displayName,
+      displayNameLower: displayName.toLowerCase(),
       photoURL: user.photoURL ?? "",
       ...extras,
     });
@@ -102,17 +117,39 @@ export async function bootstrapKeyState(user) {
   if (!user?.uid) return { status: "noauth" };
 
   const localPriv = await loadPrivateKey(user.uid);
-  if (localPriv) return { status: "ready" };
-
   const profile = await getUserById(user.uid);
+  if (localPriv) {
+    if (!profile?.publicKey) return { status: "ready" };
+    const keyMatches = await privateKeyMatchesPublicKey(
+      localPriv,
+      profile.publicKey,
+    );
+    if (keyMatches) return { status: "ready" };
+    localStorage.removeItem(LS_PRIV(user.uid));
+  }
+
   if (!profile?.publicKey) {
     const { publicKeyB64 } = await ensureLocalKeyPair(user.uid);
     if (publicKeyB64) {
-      await setDoc(
-        doc(db, "users", user.uid),
-        { publicKey: publicKeyB64 },
-        { merge: true },
-      );
+      // Race-safe write: if the public profile doc doesn't exist yet
+      // (signup-redirect race), create it with the full required shape
+      // the Firestore whitelist expects. Otherwise just merge the new
+      // publicKey onto the existing doc.
+      if (!profile) {
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          displayName: user.displayName ?? "",
+          displayNameLower: (user.displayName ?? "").toLowerCase(),
+          photoURL: user.photoURL ?? "",
+          publicKey: publicKeyB64,
+        });
+      } else {
+        await setDoc(
+          doc(db, "users", user.uid),
+          { publicKey: publicKeyB64 },
+          { merge: true },
+        );
+      }
     }
     return { status: "ready", justGenerated: true };
   }

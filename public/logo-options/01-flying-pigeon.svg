@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a84ff"/>
+      <stop offset="100%" stop-color="#0050d0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- macOS-style rounded square -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!--
+    Pigeon in flight, silhouette.
+    Body + head + tail in a single path. Wing arcs above as a second path.
+  -->
+  <path d="
+    M 12 38
+    Q 24 30 36 34
+    L 44 32
+    Q 50 31 53 34
+    L 50 36
+    Q 49 37 46 37
+    L 38 39
+    Q 30 43 22 46
+    Q 18 47 14 44
+    Z
+  " fill="white"/>
+
+  <!-- Wing -->
+  <path d="
+    M 30 34
+    Q 30 22 42 18
+    Q 38 26 36 32
+    Z
+  " fill="white"/>
+
+  <!-- Eye -->
+  <circle cx="50" cy="33.5" r="1" fill="#0050d0"/>
+</svg>

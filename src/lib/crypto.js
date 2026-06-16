@@ -143,6 +143,24 @@ export async function unwrapChatKeyWithPrivate(wrappedB64, privateKey) {
   );
 }
 
+export async function privateKeyMatchesPublicKey(privateKey, publicKeyB64) {
+  try {
+    const publicKey = await importPublicKey(publicKeyB64);
+    const probeKey = await generateChatKey();
+    const wrapped = await wrapChatKeyForPublic(probeKey, publicKey);
+    const unwrapped = await unwrapChatKeyWithPrivate(wrapped, privateKey);
+    const [probeRaw, unwrappedRaw] = await Promise.all([
+      subtle.exportKey("raw", probeKey),
+      subtle.exportKey("raw", unwrapped),
+    ]);
+    const a = new Uint8Array(probeRaw);
+    const b = new Uint8Array(unwrappedRaw);
+    return a.length === b.length && a.every((byte, i) => byte === b[i]);
+  } catch {
+    return false;
+  }
+}
+
 // ---------- message text encryption ----------
 
 export async function encryptText(plaintext, chatKey) {

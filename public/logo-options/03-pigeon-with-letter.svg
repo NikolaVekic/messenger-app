@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a84ff"/>
+      <stop offset="100%" stop-color="#0050d0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!-- Pigeon body (oval) -->
+  <ellipse cx="28" cy="22" rx="10" ry="6" fill="white" transform="rotate(-8 28 22)"/>
+
+  <!-- Head -->
+  <circle cx="38" cy="18" r="4" fill="white"/>
+
+  <!-- Beak -->
+  <path d="M 42 18 L 47 19 L 42 20 Z" fill="white"/>
+
+  <!-- Eye -->
+  <circle cx="39.5" cy="17" r="0.9" fill="#0050d0"/>
+
+  <!-- Tail feathers -->
+  <path d="M 18 22 L 13 19 L 14 24 Z" fill="white"/>
+
+  <!-- Wing stroke -->
+  <path d="M 24 19 Q 28 14 32 17" stroke="#0050d0" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+
+  <!-- Envelope dangling below -->
+  <rect x="22" y="36" width="20" height="14" rx="2" fill="white"/>
+  <path d="M 22.5 37 L 32 43 L 41.5 37" stroke="#0a84ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- String connecting pigeon to envelope -->
+  <path d="M 32 30 L 32 36" stroke="white" stroke-width="0.8" stroke-dasharray="1.5 1.5"/>
+</svg>

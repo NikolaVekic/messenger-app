@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a84ff"/>
+      <stop offset="100%" stop-color="#0050d0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!-- Left wing: three feather triangles -->
+  <path d="M 8 32 L 22 26 L 20 32 L 22 38 Z" fill="white" opacity="0.95"/>
+  <path d="M 11 36 L 22 32 L 20 38 Z" fill="white" opacity="0.75"/>
+
+  <!-- Right wing -->
+  <path d="M 56 32 L 42 26 L 44 32 L 42 38 Z" fill="white" opacity="0.95"/>
+  <path d="M 53 36 L 42 32 L 44 38 Z" fill="white" opacity="0.75"/>
+
+  <!-- Envelope -->
+  <rect x="20" y="22" width="24" height="20" rx="2.5" fill="white"/>
+  <!-- Flap fold -->
+  <path d="M 20.5 23.5 L 32 32 L 43.5 23.5" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

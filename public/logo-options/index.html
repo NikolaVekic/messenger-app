@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pigeon — logo options</title>
+    <style>
+      :root {
+        font-family: -apple-system, "SF Pro Text", Inter, Segoe UI, system-ui, sans-serif;
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #f5f5f7;
+        color: #1d1d1f;
+      }
+      h1 {
+        margin: 0 0 4px 0;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+      }
+      p.intro {
+        margin: 0 0 24px 0;
+        color: #6e6e73;
+        font-size: 14px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #e5e5ea;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      .name {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .meta {
+        font-size: 12px;
+        color: #6e6e73;
+        margin-top: 2px;
+      }
+      .sizes {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .sizes img {
+        display: block;
+      }
+      .sizes .swatch {
+        padding: 8px;
+        border-radius: 12px;
+      }
+      .light {
+        background: #f5f5f7;
+      }
+      .dark {
+        background: #1c1c1e;
+      }
+      footer {
+        margin-top: 24px;
+        color: #6e6e73;
+        font-size: 12px;
+      }
+      code {
+        background: #f5f5f7;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #1c1c1e; color: #f5f5f7; }
+        .card { background: #2c2c2e; border-color: #3a3a3c; }
+        .meta, footer { color: #aeaeb2; }
+        code { background: #1c1c1e; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pigeon — logo concepts</h1>
+    <p class="intro">
+      Open this page in a browser to compare. Each row shows the same SVG at three real-world sizes (favicon 16, sidebar 22, app tile 64) on both a light and a dark surface.
+    </p>
+
+    <div id="grid"></div>
+
+    <footer>
+      Once you've picked one, tell me the number and I'll wire it into <code>public/favicon.svg</code> and <code>src/components/Logo.jsx</code> as the real app icon.
+    </footer>
+
+    <script>
+      const OPTIONS = [
+        { id: "01-flying-pigeon",       label: "01 · Flying pigeon",        meta: "Side-profile silhouette in motion" },
+        { id: "02-letter-with-wings",   label: "02 · Letter with wings",    meta: "Envelope flanked by feather wings" },
+        { id: "03-pigeon-with-letter",  label: "03 · Pigeon with letter",   meta: "Carrier pigeon delivering an envelope" },
+        { id: "04-origami-pigeon",      label: "04 · Origami pigeon",       meta: "Folded-paper geometric bird" },
+        { id: "05-chat-bubble-pigeon",  label: "05 · Chat bubble + pigeon", meta: "Existing chat bubble, pigeon instead of dots" },
+      ];
+
+      const grid = document.getElementById("grid");
+      for (const o of OPTIONS) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="name">${o.label}</div>
+            <div class="meta">${o.meta}</div>
+          </div>
+          <div class="sizes">
+            <div class="swatch light"><img src="${o.id}.svg" width="16" height="16" alt=""></div>
+            <div class="swatch light"><img src="${o.id}.svg" width="22" height="22" alt=""></div>
+            <div class="swatch light"><img src="${o.id}.svg" width="64" height="64" alt=""></div>
+            <div class="swatch dark"><img src="${o.id}.svg" width="64" height="64" alt=""></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    </script>
+  </body>
+</html>

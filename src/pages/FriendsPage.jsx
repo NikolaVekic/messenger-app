@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   ChevronLeft,
@@ -351,21 +351,41 @@ function AddFriendTab({ blocks }) {
 
   const blockedSet = new Set(blocks.map((b) => b.blocked));
 
-  const search = async () => {
-    setErr("");
-    setBusy(true);
-    try {
-      const list = (await searchUsersByName(term)).filter(
-        (u) => u.uid !== currentUser?.uid && !blockedSet.has(u.uid),
-      );
-      setResults(list);
-      if (list.length === 0) setErr("No user with that exact display name.");
-    } catch (e) {
-      setErr(e.message);
-    } finally {
+  // Live search: debounce keystrokes by 250 ms, then run a prefix
+  // query. Each request is "raced" — if the user types faster than
+  // Firestore responds, only the most recent result wins.
+  useEffect(() => {
+    const q = term.trim();
+    if (!q) {
+      setResults([]);
+      setErr("");
       setBusy(false);
+      return;
     }
-  };
+    let cancelled = false;
+    setBusy(true);
+    const t = setTimeout(async () => {
+      try {
+        const list = (await searchUsersByName(q)).filter(
+          (u) => u.uid !== currentUser?.uid && !blockedSet.has(u.uid),
+        );
+        if (cancelled) return;
+        setResults(list);
+        setErr(list.length === 0 ? "No matches." : "");
+      } catch (e) {
+        if (cancelled) return;
+        setErr(e.message);
+        setResults([]);
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [term, currentUser?.uid]);
 
   const handleSend = async (target) => {
     try {
@@ -383,22 +403,28 @@ function AddFriendTab({ blocks }) {
         <SearchIcon size={16} className="text-ink-faint" />
         <input
           type="text"
-          placeholder="Find someone by their exact display name"
+          autoFocus
+          placeholder="Start typing a name…"
           className="w-full bg-transparent text-sm outline-none placeholder:text-ink-faint"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && search()}
         />
-        <button
-          onClick={search}
-          disabled={busy || !term.trim()}
-          className="rounded-lg bg-brand px-3 py-1 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
-        >
-          {busy ? "…" : "Search"}
-        </button>
+        {term && (
+          <button
+            type="button"
+            onClick={() => setTerm("")}
+            className="rounded p-0.5 text-ink-muted hover:bg-surface-muted"
+            aria-label="Clear"
+          >
+            <X size={14} />
+          </button>
+        )}
       </div>
 
-      {err && <p className="text-xs text-ink-muted">{err}</p>}
+      {term.trim() && busy && results.length === 0 && (
+        <p className="text-xs text-ink-faint">Searching…</p>
+      )}
+      {!busy && err && <p className="text-xs text-ink-muted">{err}</p>}
 
       <ul className="space-y-2">
         {results.map((u) => {
@@ -413,7 +439,6 @@ function AddFriendTab({ blocks }) {
                 <p className="truncate text-sm font-semibold">
                   {u.displayName}
                 </p>
-                <p className="truncate text-xs text-ink-muted">{u.email}</p>
               </div>
               <button
                 onClick={() => handleSend(u)}

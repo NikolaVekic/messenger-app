@@ -22,13 +22,13 @@ service cloud.firestore {
       allow create: if isSelf(uid)
                     && request.resource.data.uid == uid
                     && request.resource.data.keys().hasOnly(
-                         ['uid', 'displayName', 'photoURL', 'publicKey', 'lastActive']
+                         ['uid', 'displayName', 'displayNameLower', 'photoURL', 'publicKey', 'lastActive']
                        );
 
       // Owner can update only the allowed public fields.
       allow update: if isSelf(uid)
                     && request.resource.data.diff(resource.data).affectedKeys()
-                         .hasOnly(['displayName', 'photoURL', 'publicKey', 'lastActive']);
+                         .hasOnly(['displayName', 'displayNameLower', 'photoURL', 'publicKey', 'lastActive']);
 
       allow delete: if false;
     }
