@@ -57,7 +57,6 @@ Password: seedpass123
 Recovery code: 5VI6-KU3I-YB2K-WVFS-SIL2-7EBG
 ```
 
-Use the recovery code printed beside Mira Lane after seeding. Recovery codes are regenerated every time the seed script runs.
 
 ## Run Locally
 
