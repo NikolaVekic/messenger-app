@@ -1,4 +1,4 @@
-# Messenger App
+# Pigeon Messenger
 
 <img width="1411" height="870" alt="Screenshot 2026-06-18 130335" src="https://github.com/user-attachments/assets/4dd6bf70-0922-4666-b8f4-87129b1a9f9f" />
 
@@ -6,7 +6,7 @@ A modern, end-to-end encrypted messenger built as a polished React experience. T
 
 ## What Was Built
 
-This Messenger App is a privacy-first chat application with the kind of details people expect from a real product:
+Pigeon is a privacy-first chat application with the kind of details people expect from a real product:
 
 - Personal accounts with Firebase Authentication
 - Searchable friend profiles and accepted friendships
