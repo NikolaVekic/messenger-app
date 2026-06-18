@@ -1,6 +1,6 @@
 # Messenger App
 
-<img width="1192" height="833" alt="Screenshot 2026-06-16 160451" src="https://github.com/user-attachments/assets/9c2f9556-d0b6-42a7-b0a8-a57a3f910a72" />
+<img width="1411" height="870" alt="Screenshot 2026-06-18 130335" src="https://github.com/user-attachments/assets/4dd6bf70-0922-4666-b8f4-87129b1a9f9f" />
 
 A modern, end-to-end encrypted messenger built as a polished React experience. This is not just a chat UI mockup: it has real authentication, encrypted conversations, friend discovery, direct messages, group chats, presence, typing states, reactions, media, and a seeded demo world that makes the app feel alive the moment you open it.
 
@@ -54,6 +54,7 @@ The main presentation account is:
 ```text
 Email: mira@example.com
 Password: seedpass123
+Recovery code: 5VI6-KU3I-YB2K-WVFS-SIL2-7EBG
 ```
 
 Use the recovery code printed beside Mira Lane after seeding. Recovery codes are regenerated every time the seed script runs.
